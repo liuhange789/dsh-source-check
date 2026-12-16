@@ -1,0 +1,61 @@
+{
+  "name": "dsh-source-check",
+  "version": "0.1.0",
+  "description": "Opens every citation in an agent answer and grades it: supported, partial, unsupported, dead or unreachable. Catches the confident paragraph with a fake link, plus number mismatches against the source.",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "citations",
+    "fact-check",
+    "research",
+    "hallucination",
+    "links",
+    "verification",
+    "sources",
+    "引用",
+    "查证"
+  ],
+  "author": "liuhange",
+  "license": "MIT",
+  "type": "module",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "locale",
+    "README.md",
+    "README.zh.md",
+    "LICENSE",
+    "listing.json"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "prepack": "node scripts/build.mjs",
+    "test": "node scripts/build.mjs && node --test test/*.test.js"
+  },
+  "engines": {
+    "dsh": ">=0.2.2-rc.5 <0.3.0",
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/liuhange789/dsh-source-check.git"
+  },
+  "homepage": "https://github.com/liuhange789/dsh-source-check#readme",
+  "bugs": {
+    "url": "https://github.com/liuhange789/dsh-source-check/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

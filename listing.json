@@ -1,0 +1,37 @@
+{
+  "name": "dsh-source-check",
+  "displayName": {
+    "en": "Source Check",
+    "zh": "出处体检"
+  },
+  "tagline": {
+    "en": "Opens every citation in an agent answer and grades it: supported, partial, unsupported, dead or unreachable.",
+    "zh": "每条引用都打开看，撑不撑得住"
+  },
+  "description": {
+    "en": "Opens every citation in an agent answer and grades it: supported, partial, unsupported, dead or unreachable. Catches the confident paragraph with a fake link, plus number mismatches against the source.",
+    "zh": "把回答里的每条引用真的打开看：支持、部分支持、不支持、死链、打不开，并比对原文里的数字对不对得上。专抓那种语气自信却挂着假链接的段落。"
+  },
+  "tags": [
+    "dsh",
+    "citations",
+    "fact-check",
+    "research",
+    "hallucination"
+  ],
+  "tools": [
+    "source_check",
+    "source_check_docs"
+  ],
+  "commands": [
+    "src-check"
+  ],
+  "install": "dsh plugin --profile web add dsh-source-check",
+  "compat": {
+    "dsh": ">=0.2.2-rc.5 <0.3.0",
+    "node": ">=20",
+    "l5": true
+  },
+  "license": "MIT",
+  "price": 0
+}

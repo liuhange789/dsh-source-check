@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Source Check",
+    "description": "Opens every citation in an agent answer and grades it: supported, partial, unsupported, dead or unreachable. Catches the confident paragraph with a fake link, plus number mismatches against the source."
+  }
+}
