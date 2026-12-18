@@ -5,7 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { apply, name, inject } from '../src/index.js'
 import { claimFor, extractCitations, gradeAgainst, htmlToText } from '../src/core/cite.js'
-import { checkText } from '../src/core/grade.js'
+import { checkText, isBlockedTarget } from '../src/core/grade.js'
 
 function mockCtx() {
   const commands = new Map()
@@ -111,6 +111,23 @@ test('offline mode opens nothing and says so', async () => {
   assert.match(result.graded[0].reason, /offline/)
 })
 
+test('loopback, private and link-local targets are blocked before opening', async () => {
+  const blocked = [
+    'http://localhost/health',
+    'http://127.0.0.1:3000/admin',
+    'http://10.0.0.5/secret',
+    'http://192.168.1.2/host',
+    'http://172.16.4.2/inside',
+    'http://169.254.169.254/meta',
+    'http://device.local/internal',
+    'http://[::1]/loop',
+  ]
+  for (const url of blocked) assert.equal(isBlockedTarget(url), true, url)
+  const result = await checkText('See [x](http://localhost/health).', { fetchImpl: fakeFetch })
+  assert.equal(result.graded[0].grade, 'unreachable')
+  assert.match(result.graded[0].reason, /blocked target/)
+})
+
 test('tools and commands answer through the host adapters', async () => {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'dsh-source-'))
   try {
@@ -119,7 +136,7 @@ test('tools and commands answer through the host adapters', async () => {
       'Revenue grew 42 percent in 2025 across the region [report](https://good.example/report).\n\nNo link here.',
     )
     const state = mockCtx()
-    const ctx = { ...state, commands: state.commandsApi, tools: state.toolsApi }
+    const ctx = { ...state, commands: state.commandsApi, tools: state.toolsApi, authorizedPaths: [dir] }
     const dispose = apply(ctx, { locale: 'en', fetchImpl: fakeFetch, timeoutMs: 2000 })
 
     const single = await state.tools.get('source_check').execute({ text: 'Fact [a](https://missing.example/x).' }, {})

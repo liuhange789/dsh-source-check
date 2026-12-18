@@ -1,5 +1,6 @@
 import path from 'node:path'
 import { createI18n } from './kit/i18n.js'
+import { assertReadAuthorized } from './kit/authorization.js'
 import { readText, statSafe, walk } from './kit/fsx.js'
 import { createLogger, registerCommand, registerTool } from './kit/host.js'
 import { checkText } from './core/grade.js'
@@ -39,8 +40,10 @@ export function apply(ctx, config = {}) {
     return { result, text: renderReport(result, t) }
   }
 
-  const checkFiles = async (target) => {
-    const resolved = path.resolve(target)
+  const checkFiles = async (target, ...sources) => {
+    const resolved = await assertReadAuthorized(path.resolve(target), sources, {
+      deniedMessage: t('unauthorized'),
+    })
     const info = await statSafe(resolved)
     if (!info) throw new Error(t('notFound', { path: resolved }))
     const files = info.isFile()
@@ -63,14 +66,14 @@ export function apply(ctx, config = {}) {
     return renderBatch(rows, t)
   }
 
-  const run = async (raw) => {
+  const run = async (raw, ...sources) => {
     const value = String(raw ?? '').trim()
     if (!value) return t('usage')
     const offline = /(^|\s)--offline(\s|$)/.test(value)
     const body = value.replace(/(^|\s)--offline(\s|$)/, ' ').trim()
     if (!body) return t('usage')
     const asPath = await statSafe(path.resolve(body))
-    if (asPath?.isFile()) return checkFiles(body)
+    if (asPath?.isFile()) return checkFiles(body, ...sources)
     return (await checkSource(body, { offline })).text
   }
 
@@ -79,7 +82,7 @@ export function apply(ctx, config = {}) {
       name: 'src-check',
       description: 'Open every link in an answer and grade it: supported, partial, unsupported, dead. Reports numbers that do not appear in the source.',
       input: '<text|file> [--offline]',
-      handler: async (raw) => run(raw),
+      handler: async (raw, invocation) => run(raw, ctx, invocation),
     }),
   )
 
@@ -117,10 +120,10 @@ export function apply(ctx, config = {}) {
         },
         required: ['path'],
       },
-      async execute(args) {
+      async execute(args, exec) {
         if (args.offline === true) settings.offline = true
         try {
-          return await checkFiles(args.path)
+          return await checkFiles(args.path, ctx, exec)
         } finally {
           if (args.offline === true) settings.offline = false
         }
