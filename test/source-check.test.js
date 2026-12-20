@@ -165,3 +165,16 @@ test('tools and commands answer through the host adapters', async () => {
     await rm(dir, { recursive: true, force: true })
   }
 })
+
+test('source_check_docs reports usage instead of TypeError when path is missing', async () => {
+  const state = mockCtx()
+  const ctx = { ...state, commands: state.commandsApi, tools: state.toolsApi, authorizedPaths: [] }
+  const dispose = apply(ctx, { locale: 'en' })
+  for (const args of [{}, { path: '   ' }, undefined]) {
+    await assert.rejects(
+      () => state.tools.get('source_check_docs').execute(args, {}),
+      (err) => err instanceof Error && /Usage: \/src-check/.test(err.message) && !(err instanceof TypeError),
+    )
+  }
+  dispose()
+})
